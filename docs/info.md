@@ -1,20 +1,28 @@
-<!---
+# Protocol Emulator — walking skeleton
 
-This file is used to generate your project datasheet. Please fill in the information below and delete any unused
-sections.
-
-You can also include images in this folder and reference them in the markdown. Each image must be less than
-512 kb in size, and the combined size of all images must be less than 1 MB.
--->
+UART passthrough design: the CMOS5L GDS flow first-proof for the Jane Street
+Protocol Emulator ASIC competition entry (O4). The real protocol-emulator SoC
+(SERV CPU + UART bootloader + SRAM + hardware pin sequencer) lands in this
+repository after this skeleton proves the flow end-to-end.
 
 ## How it works
 
-Explain how your project works
+Pure combinational passthrough, no sequential logic:
+
+- the 8 dedicated inputs (`ui_in`) drive the 8 dedicated outputs (`uo_out`)
+- the 8 bidirectional pins mirror their input state (`uio_out = uio_in`,
+  `uio_oe = 0` = all inputs)
+- `clk` and `rst_n` are unused in this skeleton
+
+Its only purpose is to prove the CMOS5L GDS flow end-to-end (lint → synth →
+hardening → GDS) before the real SoC lands.
 
 ## How to test
 
-Explain how to use your project
+Cocotb test (`test/test.py`, runs in the `test` workflow): after reset, drive
+four patterns (0x00, 0xA5, 0x3C, 0xFF) on `ui_in` with the complement on
+`uio_in`, wait one clock cycle each, and assert `uo_out == ui_in` and
+`uio_out == uio_in` (passthrough, combinational — no latency).
 
-## External hardware
-
-List external hardware used in your project (e.g. PMOD, LED display, etc), if any
+Externally: drive any byte on the input pins and observe it on the output
+pins within one clock cycle.
