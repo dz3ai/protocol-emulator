@@ -1,4 +1,13 @@
 {
   "verilog.linting.linter": "verilator",
-  "verilog.formatting.verilogHDL.formatter": "verible-verilog-format"
+  "verilog.formatting.verilogHDL.formatter": "verible-verilog-format",
+  "files.exclude": {
+    "runs": true,
+    "harden*.log": true,
+    "create_config*.log": true,
+    "submission.log": true
+  },
+  "files.watcherExclude": {
+    "runs/**": true
+  }
 }
