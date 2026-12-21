@@ -1,0 +1,14 @@
+# SPDX-License-Identifier: Apache-2.0
+# cocotb tests for the loader FSM (uart_rx + loader over a serial line).
+TOPLEVEL_LANG = verilog
+SIM = icarus
+
+VERILOG_SOURCES = loader_top.v \
+                  ../src/loader.v \
+                  ../src/uart_rx.v
+
+TOPLEVEL = loader_top
+MODULE = test_loader
+SIM_BUILD = sim_build_loader
+
+include $(shell cocotb-config --makefiles)/Makefile.sim
