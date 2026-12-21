@@ -73,7 +73,7 @@ class BFM:
         await FallingEdge(d.clk)  # posedge in between; NBAs settled
         exp = self.g.on_posedge(cs, we, re, addr, wdata, wbe)
         got = d.rdata.value
-        got_i = got.integer if got.is_resolvable else None
+        got_i = got.to_unsigned() if got.is_resolvable else None
         if exp is not None:
             assert got_i == exp, (
                 f"rdata mismatch: got {got_i:#010x}, expected {exp:#010x} "
