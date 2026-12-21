@@ -1,0 +1,20 @@
+# SPDX-License-Identifier: Apache-2.0
+# cocotb unit tests for serv_bus (SERV ibus/dbus -> single SRAM port mux),
+# checked against a golden memory + the real PDK behavioral SRAM model.
+TOPLEVEL_LANG = verilog
+SIM = icarus
+
+PDK_SRAM_VERILOG = ../../ihp-pdk-e73adb40/ihp-sg13cmos5l/libs.ref/sg13cmos5l_sram/verilog
+
+VERILOG_SOURCES = serv_bus_top.v \
+                  ../src/serv_bus.v \
+                  ../src/sram_sp_wrapper.v \
+                  $(PDK_SRAM_VERILOG)/RM_IHPSG13_1P_1024x32_c2_bm_bist.v \
+                  $(PDK_SRAM_VERILOG)/RM_IHPSG13_1P_core_behavioral_bm_bist.v
+
+TOPLEVEL = serv_bus_top
+MODULE = test_serv_bus
+COMPILE_ARGS = -D FUNCTIONAL
+SIM_BUILD = sim_build_bus
+
+include $(shell cocotb-config --makefiles)/Makefile.sim

@@ -1,0 +1,22 @@
+# SPDX-License-Identifier: Apache-2.0
+# Real-SERV smoke test: serv_rf_top(W=4) + serv_bus + sram_sp_wrapper executes
+# a small program through the bus; results observed via the preload port.
+TOPLEVEL_LANG = verilog
+SIM = icarus
+
+PDK_SRAM_VERILOG = ../../ihp-pdk-e73adb40/ihp-sg13cmos5l/libs.ref/sg13cmos5l_sram/verilog
+SERV_RTL = $(wildcard ../src/serv/*.v)
+
+VERILOG_SOURCES = serv_smoke_top.v \
+                  ../src/serv_bus.v \
+                  ../src/sram_sp_wrapper.v \
+                  $(SERV_RTL) \
+                  $(PDK_SRAM_VERILOG)/RM_IHPSG13_1P_1024x32_c2_bm_bist.v \
+                  $(PDK_SRAM_VERILOG)/RM_IHPSG13_1P_core_behavioral_bm_bist.v
+
+TOPLEVEL = serv_smoke_top
+MODULE = test_serv_smoke
+COMPILE_ARGS = -D FUNCTIONAL
+SIM_BUILD = sim_build_smoke
+
+include $(shell cocotb-config --makefiles)/Makefile.sim
