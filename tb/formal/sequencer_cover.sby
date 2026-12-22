@@ -1,0 +1,17 @@
+# Anti-vacuity: the proven properties are non-trivial (reachable states).
+# Run:  sby -f sequencer_cover.sby
+[options]
+mode cover
+depth 24
+
+[engines]
+smtbmc z3
+
+[script]
+read_verilog -formal -sv sequencer.v sequencer_props.sv
+hierarchy -top sequencer_props
+prep -top sequencer_props
+
+[files]
+../../src/sequencer.v
+sequencer_props.sv

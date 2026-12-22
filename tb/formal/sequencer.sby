@@ -1,0 +1,18 @@
+# O4 flagship proof: sequencer cycle-accurate pin playback vs spec model
+# Run:  sby -f sequencer.sby
+[options]
+mode prove
+depth 20
+aigsmt z3
+
+[engines]
+smtbmc z3
+
+[script]
+read_verilog -formal -sv sequencer.v sequencer_props.sv
+hierarchy -top sequencer_props
+prep -top sequencer_props
+
+[files]
+../../src/sequencer.v
+sequencer_props.sv

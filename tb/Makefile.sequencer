@@ -1,0 +1,12 @@
+# SPDX-License-Identifier: Apache-2.0
+# cocotb sanity for the sequencer at production widths (32/16/8/9): plays a
+# 3-entry schedule, pins change exactly at T_i, hold after done.
+TOPLEVEL_LANG = verilog
+SIM = icarus
+
+VERILOG_SOURCES = sequencer_top.v ../src/sequencer.v
+TOPLEVEL = sequencer_top
+MODULE = test_sequencer
+SIM_BUILD = sim_build_seq
+
+include $(shell cocotb-config --makefiles)/Makefile.sim
