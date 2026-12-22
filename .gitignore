@@ -17,3 +17,4 @@ tb/results.xml
 tb/formal/sequencer/
 tb/formal/sequencer_cover/
 tb/formal/*.vcd
+__pycache__/

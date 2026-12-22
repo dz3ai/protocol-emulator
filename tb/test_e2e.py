@@ -5,8 +5,10 @@
 # schedule onto the pins. Verified: pins == entry i during [T_i, T_{i+1})
 # with cycle 0 = the first cycle seq_running is high, hold after done.
 #
-# Program (RV32I, built with the field encoders below and decode-checked
-# by _selfcheck - a hand-shifted immediate once decoded as `sltu` here):
+# Program (RV32I) and schedule come from the tools/ toolchain (o4asm, o4sched,
+# o4build); the field encoders below are kept as an independent anchor and
+# _selfcheck requires both to agree bit for bit. (A hand-shifted immediate
+# once decoded as `sltu` here - hence the round-trip checks everywhere.)
 #   0x00..0x1C  nop x8                  (padding)
 #   0x20 addi t1, zero, N               t1 = N (entry count)
 #   0x24 lui  t0, 0x80000               t0 = 0x8000_0000 (MMIO base)
@@ -15,9 +17,17 @@
 #   0x30 sw   t1, 4(t0)                 SEQ_START = 1
 #   0x34 jal  zero, 0                   self-loop
 
+import os
+import sys
+
 import cocotb
 from cocotb.clock import Clock
 from cocotb.triggers import FallingEdge, RisingEdge, Timer
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "tools"))
+import o4asm     # noqa: E402
+import o4build   # noqa: E402
+import o4sched   # noqa: E402
 
 # Simulation baud. Production is 434 (50MHz / 115200). The uart_rx isolation
 # test (test_uart_rx.py) passes from baud_div 8 upward; 32 keeps the load short.
@@ -85,6 +95,13 @@ def _selfcheck(n):
         assert ((w[k] >> 25) << 5) | ((w[k] >> 7) & 0x1F) == imm
         assert (w[k] & 0x7F) == OP_STORE
     assert w[13] == 0x0000006F
+    # the toolchain must reproduce every hand-encoded word
+    assert tool_program(n) == program(n), [f"{a:08x} != {b:08x}" for a, b in zip(tool_program(n), program(n)) if a != b]
+    assert tool_schedule().words() == schedule_words()
+    prog, sched = bytes(words_to_bytes(program(n))), bytes(words_to_bytes(schedule_words()))
+    hand = b"\xC0\xDE\x00\x00\x00\x00" + len(prog).to_bytes(2, "little") + prog
+    hand += b"\xC0\xDE\x00\x10\x00\x00" + len(sched).to_bytes(2, "little") + sched
+    assert load_stream(n) == hand + b"\xD0\xF0"
 
 
 def schedule_words():
@@ -92,6 +109,27 @@ def schedule_words():
     for t, o, oe in SCHEDULE:
         ws += [t, (oe << 16) | o]
     return ws
+
+
+# --- the toolchain's output: what is actually loaded into the design ---------
+def tool_program(n):
+    src = ("nop\n" * 8 + f"li t1, {n}\nlui t0, 0x80000\nsw t1, 0(t0)\n"
+           "li t1, 1\nsw t1, 4(t0)\nloop: j loop\n")
+    return o4asm.assemble(src).words
+
+
+def tool_schedule():
+    s = o4sched.Schedule()
+    for t, o, oe in SCHEDULE:
+        s.at(t, o, oe)
+    return s
+
+
+def load_stream(n):
+    """Everything the UART receives: both loader frames and the end magic."""
+    frames = o4build.frame(0x0000, b"".join(w.to_bytes(4, "little") for w in tool_program(n)))
+    frames += o4build.frame(0x1000, tool_schedule().to_bytes())
+    return frames + o4build.END16
 
 
 class SerialTX:
@@ -110,13 +148,7 @@ class SerialTX:
         await Timer(BIT_NS, unit="ns")
 
     async def block(self, addr, data):
-        for b in [0xC0, 0xDE]:
-            await self.byte(b)
-        for i in range(4):
-            await self.byte((addr >> (8 * i)) & 0xFF)
-        for i in range(2):
-            await self.byte((len(data) >> (8 * i)) & 0xFF)
-        for b in data:
+        for b in o4build.frame(addr, bytes(data)):
             await self.byte(b)
 
 
@@ -131,10 +163,9 @@ async def uart_to_pins(dut):
     await Timer(BIT_NS, unit="ns")
 
     # ---- load: program block, schedule block, end magic
-    await tx.block(0x0000, words_to_bytes(program(len(SCHEDULE))))
-    await tx.block(0x1000, words_to_bytes(schedule_words()))
-    await tx.byte(0xD0)
-    await tx.byte(0xF0)
+    # one byte stream from the toolchain: program frame, schedule frame, end magic
+    for b in load_stream(len(SCHEDULE)):
+        await tx.byte(b)
 
     # ---- loader done -> SERV released
     for _ in range(200_000):
