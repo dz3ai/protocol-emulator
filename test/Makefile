@@ -13,6 +13,11 @@ ifneq ($(GATES),yes)
 # RTL simulation:
 SIM_BUILD				= sim_build/rtl
 VERILOG_SOURCES += $(addprefix $(SRC_DIR)/,$(PROJECT_SOURCES))
+# SRAM macro simulation models (vendored copy of the PDK's, see macros/)
+SRAM_MODELS = $(SRC_DIR)/../macros/RM_IHPSG13_1P_core_behavioral_bm_bist.v \
+              $(SRC_DIR)/../macros/RM_IHPSG13_1P_1024x32_c2_bm_bist.v
+VERILOG_SOURCES += $(SRAM_MODELS)
+COMPILE_ARGS    += -DFUNCTIONAL
 
 else
 
@@ -29,11 +34,8 @@ VERILOG_SOURCES += $(PDK_LIBS_REF)/$(PDK_CELL_PREFIX)_io/verilog/$(PDK_CELL_PREF
 # Newer PDK versions ship the UDP (user-defined primitive) models in a separate file
 VERILOG_SOURCES += $(wildcard $(PDK_LIBS_REF)/$(PDK_CELL_PREFIX)_stdcell/verilog/$(PDK_CELL_PREFIX)_udp.v)
 VERILOG_SOURCES += $(PDK_LIBS_REF)/$(PDK_CELL_PREFIX)_stdcell/verilog/$(PDK_CELL_PREFIX)_stdcell.v
-# O4 SRAM macro behavioral models (two RM_IHPSG13_1P_1024x32 instances)
-SRAM_LIB = $(PDK_LIBS_REF)/$(PDK_CELL_PREFIX)_sram/verilog
-VERILOG_SOURCES += $(SRAM_LIB)/RM_IHPSG13_1P_core_behavioral_bm_bist.v
-VERILOG_SOURCES += $(SRAM_LIB)/RM_IHPSG13_1P_1024x32_c2_bm_bist.v
-COMPILE_ARGS    += -D FUNCTIONAL
+# the SRAM models are the vendored ones defined above (no PDK copy needed)
+VERILOG_SOURCES += $(SRAM_MODELS)
 
 # this gets copied in by the GDS action workflow
 VERILOG_SOURCES += $(PWD)/gate_level_netlist.v

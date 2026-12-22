@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
 """Prepare the SRAM macro views for the TinyTapeout/LibreLane flow.
 
-Copies RM_IHPSG13_1P_1024x32_c2_bm_bist (LEF, GDS, typ liberty) from the
-IHP-Open-PDK checkout at the commit LibreLane pins (e73adb40) into this
-directory and renames the power pins to match the liberty:
+Copies the views of RM_IHPSG13_1P_1024x32_c2_bm_bist from the IHP-Open-PDK
+checkout at the commit LibreLane pins (e73adb40) into this directory: the
+abstract LEF, the GDS, the typical-corner liberty, the Verilog simulation
+models (unchanged, so the testbenches need no PDK) and a port header; the
+LEF/GDS power pins are renamed to match the liberty:
 
     LEF/GDS "VDD!"  -> "VDD"      "VDDARRAY!" -> "VDDARRAY"     "VSS!" -> "VSS"
 
@@ -166,11 +168,14 @@ def main():
     gds = f"{src}/gds/{MACRO}.gds"
     lib = f"{src}/lib/{MACRO}_typ_1p20V_25C.lib"
     model = f"{src}/verilog/{MACRO}.v"
-    for f in (lef, gds, lib, model):
+    core = f"{src}/verilog/RM_IHPSG13_1P_core_behavioral_bm_bist.v"
+    for f in (lef, gds, lib, model, core):
         assert os.path.exists(f), f"missing {f}"
     patch_lef(lef, f"{HERE}/{MACRO}.lef")
     patch_gds(gds, f"{HERE}/{MACRO}.gds")
     shutil.copyfile(lib, f"{HERE}/{MACRO}_typ.lib")
+    for f in (core, model):                      # simulation models, verbatim
+        shutil.copyfile(f, f"{HERE}/{os.path.basename(f)}")
     _, ports = make_vh(model, f"{HERE}/{MACRO}.vh")
     n = crosscheck(ports, f"{HERE}/{MACRO}_typ.lib", f"{HERE}/{MACRO}.lef")
     print(f"ok: {n} signal pins agree across vh/liberty/LEF;",

@@ -3,7 +3,8 @@
 TOPLEVEL_LANG = verilog
 SIM = icarus
 
-PDK_SRAM_VERILOG = ../../ihp-pdk-e73adb40/ihp-sg13cmos5l/libs.ref/sg13cmos5l_sram/verilog
+# SRAM models: vendored copy of the PDK verilog models (macros/)
+PDK_SRAM_VERILOG = ../macros
 SERV_RTL = $(wildcard ../src/serv/*.v)
 
 VERILOG_SOURCES = pe_top.v \

@@ -1,0 +1,42 @@
+name: regression
+
+# cocotb regression (tb/) and the build chain's unit tests (tools/).
+# Needs only iverilog and cocotb: the SRAM simulation models are vendored.
+
+on: [push, workflow_dispatch]
+
+jobs:
+  cocotb:
+    runs-on: ubuntu-26.04
+    steps:
+      - name: checkout repo
+        uses: actions/checkout@v7
+
+      - name: Install iverilog
+        run: sudo apt-get update && sudo apt-get install -y iverilog
+
+      - name: Setup python
+        uses: actions/setup-python@v7
+        with:
+          python-version: '3.11'
+
+      - name: Install cocotb
+        run: pip install -r test/requirements.txt
+
+      - name: Build chain unit tests
+        run: python tools/tests/test_o4tools.py
+
+      - name: cocotb regression
+        run: |
+          set -o pipefail
+          status=0
+          for m in Makefile Makefile.serv_bus Makefile.serv_smoke Makefile.loader \
+                   Makefile.sequencer Makefile.e2e Makefile.uart; do
+            echo "::group::$m"
+            summary=$(make -C tb -f "$m" -j"$(nproc)" | tee /dev/stderr | grep -oE 'TESTS=[0-9]+ PASS=[0-9]+ FAIL=[0-9]+' | tail -1)
+            echo "::endgroup::"
+            echo "$m: ${summary:-no summary}"
+            [[ "$summary" =~ FAIL=0 ]] || status=1
+            rm -rf tb/sim_build*
+          done
+          exit $status

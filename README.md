@@ -89,7 +89,7 @@ Clock comes from the board's RP2350 (~60 MHz).
   SoC tree — `emulator_soc.v`, `serv/`, `seq/`, `uart/`, `mem/`, `regs/` —
   lands from M1 on)
 - `docs/info.md` — Tiny Tapeout datasheet page (pinout, how it works/tests)
-- `info.yaml` — TT project metadata (8x4 tiles, top `tt_um_dz3ai_skeleton`)
+- `info.yaml` — TT project metadata (8x4 tiles, top `tt_um_dz3ai_protocol_emulator`)
 - `test/` — cocotb testbench (runs in the `test` workflow)
 - `runs/` — LibreLane artifacts (gitignored)
 
