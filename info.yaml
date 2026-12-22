@@ -1,9 +1,9 @@
 # Tiny Tapeout project information
 project:
-  title:        "Protocol Emulator — walking skeleton"      # Project title
+  title:        "Protocol Emulator — SERV + pin sequencer"      # Project title
   author:       "dz3ai"      # Your name
   discord:      "dannyz29392"      # Your discord username, for communication and automatically assigning you a Tapeout role (optional)
-  description:  "Walking skeleton: UART passthrough — CMOS5L GDS first proof (O4 Jane Street competition)"      # One line description of what your project does
+  description:  "UART-loaded RISC-V (SERV) drives a cycle-accurate pin schedule table from two IHP SRAM macros — O4 Jane Street protocol emulator competition"      # One line description of what your project does
   language:     "Verilog" # other examples include SystemVerilog, Amaranth, VHDL, etc
   clock_hz:     50000000       # Clock frequency in Hz (or 0 if not applicable)
 
@@ -11,19 +11,43 @@ project:
   tiles: "8x4"          # Valid values: 1x1, 1x2, 2x2, 3x2, 4x2, 6x2, 8x2, 3x4, 4x4, 5x4, 6x4 or 8x4
 
   # Your top module name must start with "tt_um_". Make it unique by including your github username:
-  top_module:  "tt_um_dz3ai_skeleton"
+  top_module:  "tt_um_dz3ai_protocol_emulator"
 
   # List your project's source files here.
   # Source files must be in ./src and you must list each source file separately, one per line.
   # Don't forget to also update `PROJECT_SOURCES` in test/Makefile.
   source_files:
-    - "project.v"
+    - "tt_um_dz3ai_protocol_emulator.v"
+    - "protocol_emulator.v"
+    - "loader.v"
+    - "uart_rx.v"
+    - "serv_bus.v"
+    - "seq_mmio.v"
+    - "sequencer.v"
+    - "sram_sp_wrapper.v"
+    - "serv/serv_aligner.v"
+    - "serv/serv_alu.v"
+    - "serv/serv_bufreg.v"
+    - "serv/serv_bufreg2.v"
+    - "serv/serv_compdec.v"
+    - "serv/serv_csr.v"
+    - "serv/serv_ctrl.v"
+    - "serv/serv_debug.v"
+    - "serv/serv_decode.v"
+    - "serv/serv_immdec.v"
+    - "serv/serv_mem_if.v"
+    - "serv/serv_rf_if.v"
+    - "serv/serv_rf_ram.v"
+    - "serv/serv_rf_ram_if.v"
+    - "serv/serv_rf_top.v"
+    - "serv/serv_state.v"
+    - "serv/serv_top.v"
 
 # The pinout of your project. Leave unused pins blank. DO NOT delete or add any pins.
 # This section is for the datasheet/website. Use descriptive names (e.g., RX, TX, MOSI, SCL, SEG_A, etc.).
 pinout:
   # Inputs
-  ui[0]: "UART RX (bit stream from board RP2350)"
+  ui[0]: "UART RX (program + schedule load, 115200 8N1)"
   ui[1]: ""
   ui[2]: ""
   ui[3]: ""
@@ -33,24 +57,25 @@ pinout:
   ui[7]: ""
 
   # Outputs
-  uo[0]: "UART TX (bit stream to board RP2350)"
-  uo[1]: ""
-  uo[2]: ""
-  uo[3]: ""
-  uo[4]: ""
-  uo[5]: ""
-  uo[6]: ""
-  uo[7]: ""
+  uo[0]: "SEQ_OUT0 (sequencer bit 0)"
+  uo[1]: "SEQ_OUT1"
+  uo[2]: "SEQ_OUT2"
+  uo[3]: "SEQ_OUT3"
+  uo[4]: "SEQ_OUT4"
+  uo[5]: "SEQ_OUT5"
+  uo[6]: "SEQ_OUT6"
+  uo[7]: "SEQ_OUT7"
 
   # Bidirectional pins
-  uio[0]: ""
-  uio[1]: ""
-  uio[2]: ""
-  uio[3]: ""
-  uio[4]: ""
-  uio[5]: ""
-  uio[6]: ""
-  uio[7]: ""
+  uio[0]: "SEQ_OUT8 (direction = uio_oe)"
+  uio[1]: "SEQ_OUT9"
+  uio[2]: "SEQ_OUT10"
+  uio[3]: "SEQ_OUT11"
+  uio[4]: "SEQ_OUT12"
+  uio[5]: "SEQ_OUT13"
+  uio[6]: "SEQ_OUT14"
+  uio[7]: "SEQ_OUT15"
+
 
 # Do not change!
 yaml_version: 6

@@ -71,5 +71,39 @@
   "MAGIC_DEF_LABELS": 0,
 
   "//": "Only export pin area in LEF (without any connected nets)",
-  "MAGIC_WRITE_LEF_PINONLY": 1
+  "MAGIC_WRITE_LEF_PINONLY": 1,
+
+  "//": "SRAM macros (O4): views prepared by macros/prepare_macros.py (abstract LEF with",
+  "//": "All 190 signal pins sit on the LEF's bottom edge, so the macros are flipped (FS)",
+  "//": "and kept at the bottom of the tile: that edge must face the open core.",
+  "//": "power pins renamed VDD!/VSS!/VDDARRAY! -> VDD/VSS/VDDARRAY, the PDK's full GDS,",
+  "//": "liberty, and a vh port header for lint/synthesis; timing comes from the liberty).",
+  "MACROS": {
+    "RM_IHPSG13_1P_1024x32_c2_bm_bist": {
+      "gds": ["dir::../macros/RM_IHPSG13_1P_1024x32_c2_bm_bist.gds"],
+      "lef": ["dir::../macros/RM_IHPSG13_1P_1024x32_c2_bm_bist.lef"],
+      "vh": ["dir::../macros/RM_IHPSG13_1P_1024x32_c2_bm_bist.vh"],
+      "lib": {"*": ["dir::../macros/RM_IHPSG13_1P_1024x32_c2_bm_bist_typ.lib"]},
+      "instances": {
+        "u_core.u_m1.u_macro": {"location": [30, 30], "orientation": "FS"},
+        "u_core.u_m2.u_macro": {"location": [470, 30], "orientation": "FS"}
+      }
+    }
+  },
+  "//": "PDN_MACRO_CONNECTIONS: <instance regex> <pwr net> <gnd net> <pwr pin> <gnd pin>",
+  "PDN_MACRO_CONNECTIONS": [
+    "u_core.u_m1.u_macro VPWR VGND VDD VSS",
+    "u_core.u_m1.u_macro VPWR VGND VDDARRAY VSS",
+    "u_core.u_m2.u_macro VPWR VGND VDD VSS",
+    "u_core.u_m2.u_macro VPWR VGND VDDARRAY VSS"
+  ],
+  "//": "Custom PDN config: the SRAM power pins (Metal4, no usable layer above in TinyTapeout)",
+  "//": "are stitched to the core grid; see the header of pdn_cfg.tcl.",
+  "PDN_CFG": "dir::pdn_cfg.tcl",
+
+  "//": "Magic checks the SRAM internals with the standard-cell rules and reports ~460k errors",
+  "//": "inside the macros (Magic cannot read the macro's subcells unambiguously; see the PDK's",
+  "//": "libs.tech/magic/read_sram_gds.tcl). Routing DRC stays enforced. The SRAM is the only",
+  "//": "place Magic reports anything: every violation lies inside the two macro outlines.",
+  "ERROR_ON_MAGIC_DRC": false
 }

@@ -6,7 +6,7 @@ SIM ?= icarus
 FST ?= -fst # Use more efficient FST format
 TOPLEVEL_LANG ?= verilog
 SRC_DIR = $(PWD)/../src
-PROJECT_SOURCES = project.v
+PROJECT_SOURCES = tt_um_dz3ai_protocol_emulator.v protocol_emulator.v loader.v uart_rx.v serv_bus.v seq_mmio.v sequencer.v sram_sp_wrapper.v serv/serv_aligner.v serv/serv_alu.v serv/serv_bufreg.v serv/serv_bufreg2.v serv/serv_compdec.v serv/serv_csr.v serv/serv_ctrl.v serv/serv_debug.v serv/serv_decode.v serv/serv_immdec.v serv/serv_mem_if.v serv/serv_rf_if.v serv/serv_rf_ram.v serv/serv_rf_ram_if.v serv/serv_rf_top.v serv/serv_state.v serv/serv_synth_wrapper.v serv/serv_top.v serv/servile_arbiter.v
 
 ifneq ($(GATES),yes)
 
@@ -29,6 +29,11 @@ VERILOG_SOURCES += $(PDK_LIBS_REF)/$(PDK_CELL_PREFIX)_io/verilog/$(PDK_CELL_PREF
 # Newer PDK versions ship the UDP (user-defined primitive) models in a separate file
 VERILOG_SOURCES += $(wildcard $(PDK_LIBS_REF)/$(PDK_CELL_PREFIX)_stdcell/verilog/$(PDK_CELL_PREFIX)_udp.v)
 VERILOG_SOURCES += $(PDK_LIBS_REF)/$(PDK_CELL_PREFIX)_stdcell/verilog/$(PDK_CELL_PREFIX)_stdcell.v
+# O4 SRAM macro behavioral models (two RM_IHPSG13_1P_1024x32 instances)
+SRAM_LIB = $(PDK_LIBS_REF)/$(PDK_CELL_PREFIX)_sram/verilog
+VERILOG_SOURCES += $(SRAM_LIB)/RM_IHPSG13_1P_core_behavioral_bm_bist.v
+VERILOG_SOURCES += $(SRAM_LIB)/RM_IHPSG13_1P_1024x32_c2_bm_bist.v
+COMPILE_ARGS    += -D FUNCTIONAL
 
 # this gets copied in by the GDS action workflow
 VERILOG_SOURCES += $(PWD)/gate_level_netlist.v
