@@ -16,7 +16,7 @@ VERILOG_SOURCES = serv_smoke_top.v \
 
 TOPLEVEL = serv_smoke_top
 MODULE = test_serv_smoke
-COMPILE_ARGS = -D FUNCTIONAL
+COMPILE_ARGS = -D FUNCTIONAL -D SERV_CLEAR_RAM
 SIM_BUILD = sim_build_smoke
 
 include $(shell cocotb-config --makefiles)/Makefile.sim

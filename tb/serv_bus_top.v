@@ -27,6 +27,10 @@ module serv_bus_top (
 );
 
     wire [31:0] rdata;
+    wire        mmio_stb, mmio_we;
+    wire [31:0] mmio_adr, mmio_dat;
+    wire [3:0]  mmio_sel;
+    wire        mmio_rding;
 
     serv_bus u_bus (
         .clk      (clk),
@@ -47,7 +51,14 @@ module serv_bus_top (
         .addr     (addr),
         .wdata    (wdata),
         .wbe      (wbe),
-        .rdata    (rdata)
+        .rdata    (rdata),
+        .mmio_stb   (mmio_stb),
+        .mmio_we    (mmio_we),
+        .mmio_adr   (mmio_adr),
+        .mmio_dat   (mmio_dat),
+        .mmio_sel   (mmio_sel),
+        .mmio_rding (mmio_rding),
+        .mmio_rdata (32'h0)
     );
 
     sram_sp_wrapper u_wrapper (

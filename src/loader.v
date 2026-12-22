@@ -2,11 +2,14 @@
 // SPDX-License-Identifier: Apache-2.0
 // loader: boot-time UART -> SRAM loader (O4 W2 item 3).
 //
-// Protocol (o4-rtl-plan.md §4, v1.1): one frame per power-up,
-//   [start16 = 0xC0DE][addr32][len16][data x len][end16 = 0xC0DE]
+// Protocol (o4-rtl-plan.md §4, v1.2): several frames per power-up,
+//   [start16 = 0xC0DE][addr32][len16][data x len]  (repeat per block)
+//   [end16 = 0xD0F0]                               (last -> done)
 // bytes arrive LSB-byte-first over uart_rx (115200). The start magic lets
 // the FSM resync on any garbage (phantom bytes after a framing error are
-// simply skipped); the end magic gates done.
+// simply skipped); the distinct end magic gates done so one load can carry
+// both the SERV program (m1 @0x0000) and the schedule (m2 @0x1000) before
+// the memory ports switch over.
 //
 // Every data byte is written to SRAM immediately as a single-lane write
 // (wbe = 1<<lane): bandwidth is a non-issue at 115200 (one byte per ~7500
@@ -50,8 +53,10 @@ module loader (
                      S_DATA  = 3'd3,
                      S_END   = 3'd4;
 
-    localparam [7:0] MAGIC0 = 8'hC0,
-                     MAGIC1 = 8'hDE;
+    localparam [7:0] MAGIC0 = 8'hC0,     // start
+                     MAGIC1 = 8'hDE,
+                     END0   = 8'hD0,     // end of load
+                     END1   = 8'hF0;
 
     reg [2:0]  st;
     reg [1:0]  hcnt;        // header bytes consumed (0-3)
@@ -121,17 +126,21 @@ module loader (
                             st <= S_END;
                     end
                     S_END: begin
+                        // after a block: D0 F0 ends the load, C0 DE starts
+                        // another block, anything else is skipped
                         if (mcnt == 2'd0) begin
-                            if (rx_data == MAGIC0)
+                            if (rx_data == END0)
                                 mcnt <= 2'd1;
-                            else
-                                st <= S_SYNC;     // bad end magic: full resend
+                            else begin
+                                st   <= S_SYNC;
+                                mcnt <= (rx_data == MAGIC0);
+                            end
                         end else begin
-                            if (rx_data == MAGIC1)
+                            if (rx_data == END1)
                                 done <= 1'b1;
-                            st   <= S_SYNC;       // verified or bad: resync
+                            st   <= S_SYNC;
                             hcnt <= 2'd0;
-                            mcnt <= 2'd0;
+                            mcnt <= (rx_data == MAGIC0);
                         end
                     end
                     default: st <= S_SYNC;

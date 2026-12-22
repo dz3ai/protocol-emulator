@@ -91,7 +91,14 @@ module serv_smoke_top (
         .addr     (b_addr),
         .wdata    (b_wdata),
         .wbe      (b_wbe),
-        .rdata    (b_rdata)
+        .rdata    (b_rdata),
+        .mmio_stb   (),
+        .mmio_we    (),
+        .mmio_adr   (),
+        .mmio_dat   (),
+        .mmio_sel   (),
+        .mmio_rding (),
+        .mmio_rdata (32'h0)
     );
 
     // test-only mux: TB owns the SRAM port while SERV is reset/idle

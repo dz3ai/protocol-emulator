@@ -1,0 +1,9 @@
+# uart_rx isolation
+TOPLEVEL_LANG = verilog
+SIM = icarus
+VERILOG_SOURCES = uart_rx_top.v ../src/uart_rx.v
+TOPLEVEL = uart_rx_top
+MODULE = test_uart_rx
+SIM_BUILD = sim_build_uart
+
+include $(shell cocotb-config --makefiles)/Makefile.sim

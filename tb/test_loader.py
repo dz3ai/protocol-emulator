@@ -62,8 +62,8 @@ class SerialTX:
         for b in data:
             await self.byte(b)
         if end_magic:
-            await self.byte(0xC0)
-            await self.byte(0xDE)
+            await self.byte(0xD0)                  # end of load
+            await self.byte(0xF0)
 
 
 async def reset(dut):
@@ -149,13 +149,35 @@ async def bad_end_magic_resync(dut):
     tx = SerialTX(dut)
 
     await tx.frame(0x0000, [0x55, 0x66], end_magic=False)
-    await tx.byte(0xDE)                                  # wrong end tail
+    await tx.byte(0xEE)                                  # neither end (D0) nor
+    await tx.byte(0xFF)                                  # start (C0): skipped
     for _ in range(50):
         await FallingEdge(dut.clk)
         assert not dut.done.value, "done must not assert on bad magic"
 
     await tx.frame(0x0000, [0x77])
     assert await wait_done(dut), "resent frame not accepted"
+
+
+@cocotb.test()
+async def two_blocks_then_end(dut):
+    """v1.2: two blocks (m1 program, m2 schedule) then one end magic ->
+    done only after the end; both blocks written."""
+    cocotb.start_soon(Clock(dut.clk, 10, unit="ns").start())
+    await reset(dut)
+    w = Writer(dut)
+    tx = SerialTX(dut)
+
+    await tx.frame(0x0000, [0x11, 0x22], end_magic=False)   # program block
+    for _ in range(40):
+        await FallingEdge(dut.clk)
+    assert not dut.done.value, "done must wait for the end magic"
+    await tx.frame(0x1000, [0xAA, 0xBB], end_magic=False)   # schedule block
+    await tx.byte(0xD0)
+    await tx.byte(0xF0)
+    assert await wait_done(dut), "done never asserted"
+    assert len(w.m1) == 2 and len(w.m2) == 2, (len(w.m1), len(w.m2))
+    assert w.m2[0][0] == 0 and w.m2[1][0] == 0             # m2 byte 0/1
 
 
 @cocotb.test()

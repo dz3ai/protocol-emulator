@@ -1,0 +1,23 @@
+# End-to-end: UART load (program + schedule) -> SERV runs -> MMIO START ->
+# sequencer plays the schedule. Real SRAM macro models behind both wrappers.
+TOPLEVEL_LANG = verilog
+SIM = icarus
+
+PDK_SRAM_VERILOG = ../../ihp-pdk-e73adb40/ihp-sg13cmos5l/libs.ref/sg13cmos5l_sram/verilog
+SERV_RTL = $(wildcard ../src/serv/*.v)
+
+VERILOG_SOURCES = pe_top.v \
+                  ../src/protocol_emulator.v \
+                  ../src/loader.v ../src/uart_rx.v \
+                  ../src/serv_bus.v ../src/seq_mmio.v ../src/sequencer.v \
+                  ../src/sram_sp_wrapper.v \
+                  $(SERV_RTL) \
+                  $(PDK_SRAM_VERILOG)/RM_IHPSG13_1P_1024x32_c2_bm_bist.v \
+                  $(PDK_SRAM_VERILOG)/RM_IHPSG13_1P_core_behavioral_bm_bist.v
+
+TOPLEVEL = pe_top
+MODULE = test_e2e
+COMPILE_ARGS = -D FUNCTIONAL -D SERV_CLEAR_RAM
+SIM_BUILD = sim_build_e2e
+
+include $(shell cocotb-config --makefiles)/Makefile.sim
