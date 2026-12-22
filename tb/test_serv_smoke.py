@@ -21,7 +21,8 @@ from cocotb.clock import Clock
 from cocotb.triggers import FallingEdge
 
 PROG = {
-    0: 0x00000013,  # addi x0, x0, 0  (NOP x8: flush the serial shifter's X)
+    0: 0x00000013,  # addi x0, x0, 0  (NOP x8: padding; the X-flush
+                    #                  theory was wrong - see plan §10)
     1: 0x00000013,
     2: 0x00000013,
     3: 0x00000013,

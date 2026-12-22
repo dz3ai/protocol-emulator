@@ -5,21 +5,23 @@
 # schedule onto the pins. Verified: pins == entry i during [T_i, T_{i+1})
 # with cycle 0 = the first cycle seq_running is high, hold after done.
 #
-# Program (RV32I, hand-assembled - every field verified by field):
-#   0x00 lui  t0, 0x80000      0x800002B7   t0 = 0x8000_0000 (MMIO base)
-#   0x04 addi t1, zero, N      0x00N00313   t1 = N (entry count)
-#   0x08 sw   t1, 0(t0)        0x0062A023   SEQ_CTRL  = N
-#   0x0C addi t1, zero, 1      0x00100313   t1 = 1
-#   0x10 sw   t1, 4(t0)        0x0062A223   SEQ_START = 1
-#   0x14 jal  zero, 0          0x0000006F   self-loop
+# Program (RV32I, built with the field encoders below and decode-checked
+# by _selfcheck - a hand-shifted immediate once decoded as `sltu` here):
+#   0x00..0x1C  nop x8                  (padding)
+#   0x20 addi t1, zero, N               t1 = N (entry count)
+#   0x24 lui  t0, 0x80000               t0 = 0x8000_0000 (MMIO base)
+#   0x28 sw   t1, 0(t0)                 SEQ_CTRL  = N
+#   0x2C addi t1, zero, 1               t1 = 1
+#   0x30 sw   t1, 4(t0)                 SEQ_START = 1
+#   0x34 jal  zero, 0                   self-loop
 
 import cocotb
 from cocotb.clock import Clock
 from cocotb.triggers import FallingEdge, RisingEdge, Timer
 
-# baud_div must be >> the uart_rx 2-FF synchronizer delay (2 clk); at 8 the
-# mid-bit sample lands on the bit edge and upper data bits flip (observed:
-# 0x30 -> 0x00). Production uses 434 (50MHz / 115200).
+# Simulation baud. Production is 434 (50MHz / 115200). The uart_rx isolation
+# test (test_uart_rx.py) passes from baud_div 8 upward; 32 keeps the load short.
+# (An earlier note blaming baud 8 for flipped bits was wrong - see plan §10.)
 BAUD_DIV = 32
 BIT_NS = BAUD_DIV * 10
 
@@ -37,17 +39,52 @@ def words_to_bytes(words):
     return out
 
 
+# RV32I encoders: immediates only ever touch their documented field.
+OP_IMM, OP_STORE, OP_LUI, OP_JAL = 0x13, 0x23, 0x37, 0x6F
+T0, T1 = 5, 6
+
+
+def addi(rd, rs1, imm):
+    return ((imm & 0xFFF) << 20) | (rs1 << 15) | (rd << 7) | OP_IMM
+
+
+def lui(rd, imm20):
+    return ((imm20 & 0xFFFFF) << 12) | (rd << 7) | OP_LUI
+
+
+def sw(rs2, rs1, imm):
+    return ((((imm >> 5) & 0x7F) << 25) | (rs2 << 20) | (rs1 << 15)
+            | (0b010 << 12) | ((imm & 0x1F) << 7) | OP_STORE)
+
+
+def jal_self():
+    return OP_JAL
+
+
 def program(n):
-    # 8-NOP preamble: flushes SERV's serial datapath X after MINI reset
-    # (first addi's result is otherwise not visible to a following store -
-    #  same finding as tb/test_serv_smoke.py)
-    return [0x00000013] * 8 + [
-        (n << 20) | (6 << 7) | 0x13,      # addi t1, zero, N   (t1 = count)
-        0x800002B7,                        # lui  t0, 0x80000   (spacing after
-                                           #                    t1's first write)
-        0x0062A023,                        # sw   t1, 0(t0)     SEQ_CTRL = N
-        0x00100313, 0x0062A223,            # addi t1,1 ; sw t1,4(t0)  START
-        0x0000006F]
+    # NOP preamble is padding only (an X-flush theory was disproven, §10).
+    return [addi(0, 0, 0)] * 8 + [
+        addi(T1, 0, n),        # t1 = count
+        lui(T0, 0x80000),      # MMIO base
+        sw(T1, T0, 0),         # SEQ_CTRL  = N
+        addi(T1, 0, 1),
+        sw(T1, T0, 4),         # SEQ_START = 1
+        jal_self(),
+    ]
+
+
+def _selfcheck(n):
+    """Decode the generated words back - the assembler's own unit test."""
+    w = program(n)
+    assert w[8] == 0x00300313 if n == 3 else w[8] == (n << 20) | 0x313, hex(w[8])
+    assert (w[8] >> 7) & 0x1F == T1 and (w[8] >> 15) & 0x1F == 0
+    assert (w[8] >> 20) & 0xFFF == n and (w[8] & 0x7F) == OP_IMM
+    assert w[9] == 0x800002B7
+    for k, imm in ((10, 0), (12, 4)):
+        assert (w[k] >> 20) & 0x1F == T1 and (w[k] >> 15) & 0x1F == T0
+        assert ((w[k] >> 25) << 5) | ((w[k] >> 7) & 0x1F) == imm
+        assert (w[k] & 0x7F) == OP_STORE
+    assert w[13] == 0x0000006F
 
 
 def schedule_words():
@@ -85,6 +122,7 @@ class SerialTX:
 
 @cocotb.test()
 async def uart_to_pins(dut):
+    _selfcheck(len(SCHEDULE))
     cocotb.start_soon(Clock(dut.clk, 10, unit="ns").start())
     dut.rst_n.value = 0
     tx = SerialTX(dut)
