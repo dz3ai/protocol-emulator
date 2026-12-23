@@ -97,6 +97,11 @@
     "u_core.u_m2.u_macro VPWR VGND VDD VSS",
     "u_core.u_m2.u_macro VPWR VGND VDDARRAY VSS"
   ],
+  "//": "FP_MACRO_HORIZONTAL_HALO 14: the 23 um gap between the two macros would otherwise",
+  "//": "hold 7-site row fragments whose Metal1 rails are power islands (PSM-0038); with",
+  "//": "14 um the two macros' row-cut regions overlap and the gap holds no rows.",
+  "FP_MACRO_HORIZONTAL_HALO": 28,
+
   "//": "Custom PDN config: the SRAM power pins (Metal4, no usable layer above in TinyTapeout)",
   "//": "are stitched to the core grid; see the header of pdn_cfg.tcl.",
   "PDN_CFG": "dir::pdn_cfg.tcl",
