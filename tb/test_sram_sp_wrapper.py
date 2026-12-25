@@ -11,6 +11,8 @@
 #   * read latency exactly 1 cycle; dout holds while idle
 #   * cs&we&re -> write-through (dout next cycle = masked merged data)
 
+import os
+
 import cocotb
 from cocotb.clock import Clock
 from cocotb.triggers import FallingEdge
@@ -73,6 +75,10 @@ class BFM:
         await FallingEdge(d.clk)  # posedge in between; NBAs settled
         exp = self.g.on_posedge(cs, we, re, addr, wdata, wbe)
         got = d.rdata.value
+        if os.environ.get("DEBUG"):
+            mem = d.u_macro.i_SRAM_1P_behavioral_bm_bist.memory
+            d._log.info("step: cs=%s we=%s re=%s bm=%r rdata=%r dout_in=%r",
+                        cs, we, re, d.bm.value, got, d.dout_in.value)
         got_i = got.to_unsigned() if got.is_resolvable else None
         if exp is not None:
             assert got_i == exp, (

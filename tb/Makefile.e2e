@@ -5,6 +5,7 @@ SIM = icarus
 
 # SRAM models: vendored copy of the PDK verilog models (macros/)
 PDK_SRAM_VERILOG = ../macros
+STDCELL_VERILOG = ../macros/sg13cmos5l_stdcell.v
 SERV_RTL = $(wildcard ../src/serv/*.v)
 
 VERILOG_SOURCES = pe_top.v \
@@ -12,6 +13,7 @@ VERILOG_SOURCES = pe_top.v \
                   ../src/loader.v ../src/uart_rx.v \
                   ../src/serv_bus.v ../src/seq_mmio.v ../src/sequencer.v \
                   ../src/sram_sp_wrapper.v \
+                  ../macros/sg13cmos5l_stdcell.v \
                   $(SERV_RTL) \
                   $(PDK_SRAM_VERILOG)/RM_IHPSG13_1P_1024x32_c2_bm_bist.v \
                   $(PDK_SRAM_VERILOG)/RM_IHPSG13_1P_core_behavioral_bm_bist.v

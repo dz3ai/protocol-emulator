@@ -5,8 +5,10 @@ SIM = icarus
 
 # SRAM models: vendored copy of the PDK verilog models (macros/)
 PDK_SRAM_VERILOG = ../macros
+STDCELL_VERILOG = ../macros/sg13cmos5l_stdcell.v
 
 VERILOG_SOURCES = ../src/sram_sp_wrapper.v \
+                  ../macros/sg13cmos5l_stdcell.v \
                   $(PDK_SRAM_VERILOG)/RM_IHPSG13_1P_1024x32_c2_bm_bist.v \
                   $(PDK_SRAM_VERILOG)/RM_IHPSG13_1P_core_behavioral_bm_bist.v
 

@@ -18,6 +18,7 @@ ifneq ($(GATES),yes)
 SIM_BUILD				= sim_build/rtl
 VERILOG_SOURCES += $(addprefix $(SRC_DIR)/,$(PROJECT_SOURCES))
 VERILOG_SOURCES += $(SRAM_MODELS)
+VERILOG_SOURCES += $(SRC_DIR)/../macros/sg13cmos5l_stdcell.v
 COMPILE_ARGS    += -DFUNCTIONAL
 
 else
