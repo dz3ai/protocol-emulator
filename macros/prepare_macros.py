@@ -169,12 +169,17 @@ def main():
     lib = f"{src}/lib/{MACRO}_typ_1p20V_25C.lib"
     model = f"{src}/verilog/{MACRO}.v"
     core = f"{src}/verilog/RM_IHPSG13_1P_core_behavioral_bm_bist.v"
-    for f in (lef, gds, lib, model, core):
+    # NB: sg13cmos5l_sram is a symlink to ihp-sg13g2/libs.ref/sg13g2_sram (the
+    # PDK shares the SRAM macros between the two families), so the stdcell
+    # models must be addressed via the string parent of libs.ref/*_sram, not
+    # through a resolved .. path.
+    stdcell = f"{os.path.dirname(src)}/sg13cmos5l_stdcell/verilog/sg13cmos5l_stdcell.v"
+    for f in (lef, gds, lib, model, core, stdcell):
         assert os.path.exists(f), f"missing {f}"
     patch_lef(lef, f"{HERE}/{MACRO}.lef")
     patch_gds(gds, f"{HERE}/{MACRO}.gds")
     shutil.copyfile(lib, f"{HERE}/{MACRO}_typ.lib")
-    for f in (core, model):                      # simulation models, verbatim
+    for f in (core, model, stdcell):             # simulation models, verbatim
         shutil.copyfile(f, f"{HERE}/{os.path.basename(f)}")
     _, ports = make_vh(model, f"{HERE}/{MACRO}.vh")
     n = crosscheck(ports, f"{HERE}/{MACRO}_typ.lib", f"{HERE}/{MACRO}.lef")

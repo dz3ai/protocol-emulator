@@ -9,6 +9,7 @@ PDK_SRAM_VERILOG = ../macros
 VERILOG_SOURCES = serv_bus_top.v \
                   ../src/serv_bus.v \
                   ../src/sram_sp_wrapper.v \
+                  ../macros/sg13cmos5l_stdcell.v \
                   $(PDK_SRAM_VERILOG)/RM_IHPSG13_1P_1024x32_c2_bm_bist.v \
                   $(PDK_SRAM_VERILOG)/RM_IHPSG13_1P_core_behavioral_bm_bist.v
 

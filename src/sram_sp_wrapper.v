@@ -27,9 +27,28 @@ module sram_sp_wrapper (
     output wire [31:0] rdata
 );
 
-    wire [31:0] bm = {
-        {8{wbe[3]}}, {8{wbe[2]}}, {8{wbe[1]}}, {8{wbe[0]}}
-    };
+    // Macro-boundary buffers: OpenROAD's resizer does not insert buffers on
+    // nets that touch a hard macro, so the byte-mask (driven by one weak
+    // o21ai gate for both macros) and the read-data bus (driven by the
+    // macro's internal output driver over a long wire) would keep their
+    // slew/capacitance violations forever. One buffer per macro pin breaks
+    // the macro-connected nets apart and the resizer handles the rest.
+    wire [31:0] bm;            // explicit net: iverilog needs it before the generate
+    wire [31:0] dout_in;
+    wire [31:0] bm_in  = {{8{wbe[3]}}, {8{wbe[2]}}, {8{wbe[1]}}, {8{wbe[0]}}};
+    genvar gi;
+    generate
+        for (gi = 0; gi < 32; gi = gi + 1) begin : g_bm
+            sg13cmos5l_buf_1 u_bm_buf (.A(bm_in[gi]), .X(bm[gi]));
+        end
+    endgenerate
+
+    genvar gj;
+    generate
+        for (gj = 0; gj < 32; gj = gj + 1) begin : g_rd
+            sg13cmos5l_buf_2 u_rd_buf (.A(dout_in[gj]), .X(rdata[gj]));
+        end
+    endgenerate
 
     RM_IHPSG13_1P_1024x32_c2_bm_bist u_macro (
         .A_CLK      (clk),
@@ -39,7 +58,7 @@ module sram_sp_wrapper (
         .A_ADDR     (addr),
         .A_DIN      (wdata),
         .A_DLY      (1'b1),
-        .A_DOUT     (rdata),
+        .A_DOUT     (dout_in),
         .A_BM       (bm),
         .A_BIST_CLK (1'b0),
         .A_BIST_EN  (1'b0),
