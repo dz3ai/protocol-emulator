@@ -24,7 +24,7 @@ jobs:
       - name: Install oss-cad-suite (yosys + nextpnr-himbaechel + gowin_pack)
         uses: YosysHQ/setup-oss-cad-suite@v4
         with:
-          version: '2026-12-26'
+          version: '2026-12-11'  # 2026-12-26 nextpnr-himbaechel crashes on any Gowin design
 
       - name: Build Tang Nano 9K bitstream
         run: fpga/build.sh build/fpga
