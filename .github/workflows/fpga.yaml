@@ -2,8 +2,14 @@ name: fpga
 
 on:
   push:
-    # Comment out (or remove) the following line to run the FPGA workflow on every push:
-    branches: none
+    paths:
+      - 'src/**'
+      - 'fpga/**'
+      - '.github/workflows/fpga.yaml'
+  pull_request:
+    paths:
+      - 'src/**'
+      - 'fpga/**'
   workflow_dispatch:
 
 jobs:
@@ -15,5 +21,16 @@ jobs:
         with:
           submodules: recursive
 
-      - name: FPGA bitstream for TT ASIC Sim (ICE40UP5K)
-        uses: TinyTapeout/tt-gds-action/fpga/ice40up5k@ttihp27a
+      - name: Install oss-cad-suite (yosys + nextpnr-himbaechel + gowin_pack)
+        uses: YosysHQ/setup-oss-cad-suite@v4
+        with:
+          version: '2026-12-26'
+
+      - name: Build Tang Nano 9K bitstream
+        run: fpga/build.sh build/fpga
+
+      - name: Upload bitstream
+        uses: actions/upload-artifact@v4
+        with:
+          name: tangnano9k-bitstream
+          path: build/fpga/tangnano9k.fs

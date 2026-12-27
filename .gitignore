@@ -21,3 +21,6 @@ __pycache__/
 
 # UCAgent runtime residue (audit trail kept on disk)
 .ua/
+
+# local build outputs (toolchain, fit check, bitstreams)
+build/

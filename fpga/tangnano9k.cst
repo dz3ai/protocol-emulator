@@ -1,0 +1,18 @@
+// Sipeed Tang Nano 9K, GW1NR-LV9QN88PC6/I5 — board demo constraints.
+// Clock 52 (27 MHz), button S1 4, BL702 USB-UART: FPGA_TX 17 / FPGA_RX 18.
+// Only LED0 (pin 10) is used: pins 15/16 sit in the PSRAM's 1.8 V bank.
+
+IO_LOC  "clk" 52;
+IO_PORT "clk" IO_TYPE=LVCMOS33 PULL_MODE=UP;
+
+IO_LOC  "btn_n" 4;
+IO_PORT "btn_n" IO_TYPE=LVCMOS33 PULL_MODE=UP;
+
+IO_LOC  "rx" 18;
+IO_PORT "rx" IO_TYPE=LVCMOS33 PULL_MODE=UP;
+
+IO_LOC  "tx" 17;
+IO_PORT "tx" IO_TYPE=LVCMOS33 PULL_MODE=UP DRIVE=8;
+
+IO_LOC  "led0" 10;
+IO_PORT "led0" PULL_MODE=UP DRIVE=8;

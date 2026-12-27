@@ -139,6 +139,18 @@ module protocol_emulator #(
     wire [31:0] m2_wdata  = ld_wdata;
     wire [3:0]  m2_wbe    = ld_wbe;
 
+`ifdef FPGA
+    // Board demo (Tang Nano 9K): inferred block RAM, same cycle contract.
+    sram_sp_fpga u_m1 (
+        .clk(clk), .cs(m1_cs), .we(m1_we), .re(m1_re), .addr(m1_addr),
+        .wdata(m1_wdata), .wbe(m1_wbe), .rdata(m1_rdata)
+    );
+
+    sram_sp_fpga u_m2 (
+        .clk(clk), .cs(m2_cs), .we(m2_we), .re(m2_re), .addr(m2_addr),
+        .wdata(m2_wdata), .wbe(m2_wbe), .rdata(m2_rdata)
+    );
+`else
     sram_sp_wrapper u_m1 (
         .clk(clk), .cs(m1_cs), .we(m1_we), .re(m1_re), .addr(m1_addr),
         .wdata(m1_wdata), .wbe(m1_wbe), .rdata(m1_rdata)
@@ -148,5 +160,6 @@ module protocol_emulator #(
         .clk(clk), .cs(m2_cs), .we(m2_we), .re(m2_re), .addr(m2_addr),
         .wdata(m2_wdata), .wbe(m2_wbe), .rdata(m2_rdata)
     );
+`endif
 
 endmodule

@@ -1,0 +1,11 @@
+# cocotb unit tests for sram_sp_fpga (the FPGA stand-in for the IHP SRAM
+# wrapper), same contract as tb/test_sram_sp_wrapper.py. Run: make -f Makefile.fpga
+TOPLEVEL_LANG = verilog
+SIM = icarus
+
+VERILOG_SOURCES = ../src/sram_sp_fpga.v
+
+TOPLEVEL = sram_sp_fpga
+MODULE = test_sram_sp_wrapper
+
+include $(shell cocotb-config --makefiles)/Makefile.sim

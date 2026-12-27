@@ -173,12 +173,19 @@ async def uart_to_pins(dut):
         if dut.loader_done.value:
             break
     assert dut.loader_done.value, "loader never completed"
-    mem1 = dut.dut.u_m1.u_macro.i_SRAM_1P_behavioral_bm_bist.memory
-    for i, w in enumerate(program(len(SCHEDULE))):
-        got = mem1[i].value.to_unsigned()
-        if got != w:
-            dut._log.info(f"BAD MEM1[{i}] = {got:#010x} want {w:#010x}")
-    dut._log.info("memcheck done")
+    # Debug memcheck pokes the IHP macro model; the FPGA wrapper (-D FPGA)
+    # has no such hierarchy - skip it there (loader completion + playback
+    # below still exercise the same memory contents).
+    try:
+        mem1 = dut.dut.u_m1.u_macro.i_SRAM_1P_behavioral_bm_bist.memory
+    except AttributeError:
+        dut._log.info("memcheck skipped (no IHP macro model)")
+    else:
+        for i, w in enumerate(program(len(SCHEDULE))):
+            got = mem1[i].value.to_unsigned()
+            if got != w:
+                dut._log.info(f"BAD MEM1[{i}] = {got:#010x} want {w:#010x}")
+        dut._log.info("memcheck done")
     assert not dut.seq_running.value and not dut.seq_done.value
 
     # ---- SERV runs the program -> START -> sequencer plays
