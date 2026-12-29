@@ -15,6 +15,9 @@ on:
 jobs:
   fpga:
     runs-on: ubuntu-26.04
+    strategy:
+      matrix:
+        board: [tangnano9k, tangnano20k]
     steps:
       - name: checkout repo
         uses: actions/checkout@v7
@@ -24,13 +27,14 @@ jobs:
       - name: Install oss-cad-suite (yosys + nextpnr-himbaechel + gowin_pack)
         uses: YosysHQ/setup-oss-cad-suite@v4
         with:
-          version: '2026-12-11'  # 2026-12-26 nextpnr-himbaechel crashes on any Gowin design
+          # 2026-12-26 nextpnr-himbaechel crashes on any Gowin design
+          version: '2026-12-11'
 
-      - name: Build Tang Nano 9K bitstream
-        run: fpga/build.sh build/fpga
+      - name: Build ${{ matrix.board }} bitstream
+        run: BOARD=${{ matrix.board }} fpga/build.sh build/fpga-${{ matrix.board }}
 
       - name: Upload bitstream
         uses: actions/upload-artifact@v4
         with:
-          name: tangnano9k-bitstream
-          path: build/fpga/tangnano9k.fs
+          name: ${{ matrix.board }}-bitstream
+          path: build/fpga-${{ matrix.board }}/*.fs

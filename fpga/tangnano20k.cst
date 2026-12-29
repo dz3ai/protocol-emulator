@@ -1,0 +1,17 @@
+// Sipeed Tang Nano 20K, GW2AR-LV18QN88C8/I7 (GW2AR-18C) — board demo.
+// Clock 4 (27 MHz), button S1 88 (active high), BL616 USB-UART: TX 69 / RX 70.
+// LED0 = pin 15 (active low).
+IO_LOC  "clk" 4;
+IO_PORT "clk" IO_TYPE=LVCMOS33 PULL_MODE=UP;
+
+IO_LOC  "btn_n" 88;
+IO_PORT "btn_n" IO_TYPE=LVCMOS33 PULL_MODE=DOWN;
+
+IO_LOC  "rx" 70;
+IO_PORT "rx" IO_TYPE=LVCMOS33 PULL_MODE=UP;
+
+IO_LOC  "tx" 69;
+IO_PORT "tx" IO_TYPE=LVCMOS33 PULL_MODE=UP DRIVE=8;
+
+IO_LOC  "led0" 15;
+IO_PORT "led0" PULL_MODE=UP DRIVE=8;
