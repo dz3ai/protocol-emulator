@@ -2,6 +2,12 @@ name: gds
 
 on:
   push:
+    # Doc-only changes cannot change the hardened netlist; skip the ~1h40m
+    # hardening (and its precheck / gl_test / viewer dependents). Any src/,
+    # test/, or info.yaml change still triggers. workflow_dispatch re-runs on demand.
+    paths-ignore:
+      - '**.md'
+      - 'docs/**'
   workflow_dispatch:
 
 jobs:
